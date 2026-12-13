@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMjI1NjA1MTUyODE1OTM2ODY1MSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2NhN2IzMTc2NDUxMTZmYTFfcGVtYW5mYWF0YW4tdGJmYS5odG1sLTU5OSJ9LCJleHAiOjE3OTcxNDcwNzQsImlhdCI6MTc5NzE0MzQ3NCwiYWxnIjoiUlMyNTYifQ.cLSX0UvjPceRaWox-T0MEG_Sxa-VHZ4SUsUl5aGhnZNoC0cTW-VLv_7sLT04Kauq2A12LIAPXDfmBgIwh6z3yVqzVVI982qhP7VGUC7qMhJ1W8JxTzvrayoeloxZruad_akAU4nvsxZDPtwhxxcx1MvFN06y2IDpO6raMor5snFKjeUaFDuyc8R4RH9H8FMTDntlXaHeuV6zjdEb91Ya3dJiD2x5grfi_7q67haw_7N9SZ_7_cwBlfXgH2CKHSmLRcoBxstTDHkSaanRh3VJnN3DIxJruGm1yP5hPsd7l_betrYb-yNzxs5h5lwNTuRHK-hQb2GwjXIO3JLWS7P69w","c_ca7b317645116fa1_pemanfaatan-tbfa.html-599")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pemanfaatan Teori Bahasa Formal &amp; Automata (TBFA)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+            50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+        }
+        .state-active {
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.top-0{top:0px}.z-10{z-index:10}.z-50{z-index:50}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.ml-2{margin-left:0.5rem}.mt-1{margin-top:0.25rem}.mt-16{margin-top:4rem}.mt-2{margin-top:0.5rem}.mt-2\.5{margin-top:0.625rem}.mb-3{margin-bottom:0.75rem}.mr-3{margin-right:0.75rem}.mt-0\.5{margin-top:0.125rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.h-10{height:2.5rem}.h-2{height:0.5rem}.h-9{height:2.25rem}.h-6{height:1.5rem}.min-h-\[150px\]{min-height:150px}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-9{width:2.25rem}.w-full{width:100%}.w-6{width:1.5rem}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.scale-\[1\.01\]{--tw-scale-x:1.01;--tw-scale-y:1.01;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}.cursor-pointer{cursor:pointer}.scroll-mt-24{scroll-margin-top:6rem}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.content-start{align-content:flex-start}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-20 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(5rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.scroll-smooth{scroll-behavior:smooth}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-t{border-top-width:1px}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-amber-500\/60{border-color:rgb(245 158 11 / 0.6)}.border-cyan-500{--tw-border-opacity:1;border-color:rgb(6 182 212 / var(--tw-border-opacity, 1))}.border-cyan-500\/40{border-color:rgb(6 182 212 / 0.4)}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-indigo-500\/30{border-color:rgb(99 102 241 / 0.3)}.border-indigo-500\/40{border-color:rgb(99 102 241 / 0.4)}.border-purple-500{--tw-border-opacity:1;border-color:rgb(168 85 247 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-teal-500{--tw-border-opacity:1;border-color:rgb(20 184 166 / var(--tw-border-opacity, 1))}.border-cyan-500\/30{border-color:rgb(6 182 212 / 0.3)}.border-purple-500\/40{border-color:rgb(168 85 247 / 0.4)}.border-slate-500\/40{border-color:rgb(100 116 139 / 0.4)}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-amber-600\/20{background-color:rgb(217 119 6 / 0.2)}.bg-amber-950\/20{background-color:rgb(69 26 3 / 0.2)}.bg-cyan-600{--tw-bg-opacity:1;background-color:rgb(8 145 178 / var(--tw-bg-opacity, 1))}.bg-cyan-600\/20{background-color:rgb(8 145 178 / 0.2)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-600\/20{background-color:rgb(5 150 105 / 0.2)}.bg-emerald-950\/30{background-color:rgb(2 44 34 / 0.3)}.bg-indigo-500\/15{background-color:rgb(99 102 241 / 0.15)}.bg-indigo-600\/20{background-color:rgb(79 70 229 / 0.2)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/40{background-color:rgb(2 6 23 / 0.4)}.bg-slate-950\/60{background-color:rgb(2 6 23 / 0.6)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-amber-950\/40{background-color:rgb(69 26 3 / 0.4)}.bg-cyan-500\/10{background-color:rgb(6 182 212 / 0.1)}.bg-cyan-950\/40{background-color:rgb(8 51 68 / 0.4)}.bg-emerald-950\/40{background-color:rgb(2 44 34 / 0.4)}.bg-purple-950\/40{background-color:rgb(59 7 100 / 0.4)}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-\[radial-gradient\(ellipse_at_top_left\2c _var\(--tw-gradient-stops\)\)\]{background-image:radial-gradient(ellipse at top left, var(--tw-gradient-stops))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-emerald-400{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-900\/25{--tw-gradient-from:rgb(6 78 59 / 0.25) var(--tw-gradient-from-position);--tw-gradient-to:rgb(6 78 59 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-slate-950\/0{--tw-gradient-to:rgb(2 6 23 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(2 6 23 / 0) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-teal-300{--tw-gradient-to:rgb(94 234 212 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #5eead4 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-teal-500{--tw-gradient-to:rgb(20 184 166 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #14b8a6 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-cyan-400{--tw-gradient-to:#22d3ee var(--tw-gradient-to-position)}.to-cyan-600{--tw-gradient-to:#0891b2 var(--tw-gradient-to-position)}.to-cyan-900\/20{--tw-gradient-to:rgb(22 78 99 / 0.2) var(--tw-gradient-to-position)}.to-slate-950{--tw-gradient-to:#020617 var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-1{padding-bottom:0.25rem}.pb-4{padding-bottom:1rem}.pl-4{padding-left:1rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono, monospace}.font-sans{font-family:Inter, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-teal-400{--tw-text-opacity:1;color:rgb(45 212 191 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-55{opacity:0.55}.opacity-50{opacity:0.5}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-emerald-500\/20{--tw-shadow-color:rgb(16 185 129 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-600\/20{--tw-shadow-color:rgb(5 150 105 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-600\/25{--tw-shadow-color:rgb(5 150 105 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-950\/50{--tw-shadow-color:rgb(2 44 34 / 0.5);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-emerald-500\/30 *::selection{background-color:rgb(16 185 129 / 0.3)}.selection\:text-emerald-200 *::selection{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.selection\:bg-emerald-500\/30::selection{background-color:rgb(16 185 129 / 0.3)}.selection\:text-emerald-200::selection{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.hover\:border-slate-700:hover{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.hover\:border-emerald-500:hover{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.hover\:border-emerald-500\/60:hover{border-color:rgb(16 185 129 / 0.6)}.hover\:border-rose-500:hover{--tw-border-opacity:1;border-color:rgb(244 63 94 / var(--tw-border-opacity, 1))}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.hover\:bg-cyan-500:hover{--tw-bg-opacity:1;background-color:rgb(6 182 212 / var(--tw-bg-opacity, 1))}.hover\:bg-cyan-600:hover{--tw-bg-opacity:1;background-color:rgb(8 145 178 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-900\/40:hover{background-color:rgb(6 78 59 / 0.4)}.hover\:bg-indigo-600:hover{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-900\/40:hover{background-color:rgb(136 19 55 / 0.4)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800\/60:hover{background-color:rgb(30 41 59 / 0.6)}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.hover\:text-slate-950:hover{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-amber-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(245 158 11 / var(--tw-ring-opacity, 1))}.focus\:ring-cyan-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(6 182 212 / var(--tw-ring-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:col-span-1{grid-column:span 1 / span 1}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-2{gap:0.5rem}.sm\:self-auto{align-self:auto}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-16{padding-top:4rem;padding-bottom:4rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:self-auto{align-self:auto}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-6{grid-column:span 6 / span 6}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:w-80{width:20rem}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-start{align-items:flex-start}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}.lg\:border-b-0{border-bottom-width:0px}.lg\:border-r{border-right-width:1px}.lg\:px-8{padding-left:2rem;padding-right:2rem}.lg\:pb-0{padding-bottom:0px}}</style></head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- ======================================================================= -->
+    <!-- HEADER & NAVIGASI MODERN                                                -->
+    <!-- ======================================================================= -->
+    <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3.5 gap-3">
+                <!-- Logo & Judul -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+                        <i class="fa-solid fa-microchip text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight leading-tight">
+                            Pemanfaatan <span class="text-emerald-400">TBFA</span> di Dunia Nyata
+                        </h1>
+                        <p class="text-xs text-slate-400 font-medium">Aplikasi Teori Bahasa Formal &amp; Automata</p>
+                    </div>
+                </div>
+
+                <!-- Navigasi Antar Bagian -->
+                <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 lg:pb-0 text-xs sm:text-sm font-medium">
+                    <a href="#peta-penerapan" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fa-solid fa-compass text-emerald-400"></i> Peta Penerapan
+                    </a>
+                    <a href="#sim-compiler" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fa-solid fa-code text-cyan-400"></i> Lab Compiler
+                    </a>
+                    <a href="#sim-regex" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fa-solid fa-magnifying-glass text-amber-400"></i> Lab Regex &amp; NFA
+                    </a>
+                    <a href="#sim-fsm" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fa-solid fa-traffic-light text-purple-400"></i> Simulator FSM
+                    </a>
+                    <a href="#kuis-tbfa" class="px-3 py-2 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white transition whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-question"></i> Kuis
+                    </a>
+                    <button id="download-index-btn" onclick="downloadStandaloneIndex()" title="Unduh file index.html untuk GitHub" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Download <span class="font-mono">index.html</span></span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative overflow-hidden border-b border-slate-800/80 bg-gradient-to-b from-slate-900 to-slate-950 py-12 sm:py-16">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-emerald-900/25 via-slate-950/0 to-cyan-900/20 pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-4">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    Modul Terapan • Dari Matematika Abstrak ke Rekayasa Perangkat Lunak
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4 leading-tight">
+                    Bagaimana <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">Teori Automata &amp; Bahasa Formal</span> Menggerakkan Teknologi Modern?
+                </h2>
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-6">
+                    Teori Bahasa Formal dan Automata (TBFA) bukan sekadar rumus di atas kertas. Setiap kali Anda menjalankan kode program, memvalidasi email dengan <em>Regex</em>, menggunakan mesin penerjemah NLP, atau menarik uang di ATM, mesin automata bekerja di balik layar.
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <a href="#sim-compiler" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-600/25 transition flex items-center gap-2">
+                        <i class="fa-solid fa-terminal"></i> Coba Simulasi Compiler
+                    </a>
+                    <a href="#sim-fsm" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-next text-cyan-400"></i> Uji Model FSM Sistem
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 1: PETA 6 BIDANG PEMANFAATAN TBFA (INTERAKTIF)               -->
+        <!-- =================================================================== -->
+        <section id="peta-penerapan" class="scroll-mt-24 space-y-8">
+            <div class="border-l-4 border-emerald-500 pl-4">
+                <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-bold">Bagian 01</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">6 Bidang Utama Pemanfaatan TBFA</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-1">Klik salah satu bidang di bawah untuk melihat model automata yang dipakai, arsitektur kerja, dan contoh produk nyatanya.</p>
+            </div>
+
+            <!-- Grid Kartu 6 Bidang -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="domain-cards-grid"></div>
+
+            <!-- Panel Detail Bidang Terpilih -->
+            <div id="domain-detail-panel" class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-6 sm:p-8 shadow-xl animate-fade"></div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 2: SIMULATOR COMPILER (LEXICAL & SYNTAX ANALYSIS)            -->
+        <!-- =================================================================== -->
+        <section id="sim-compiler" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-cyan-500 pl-4">
+                <span class="text-xs font-mono uppercase tracking-widest text-cyan-400 font-bold">Bagian 02 • Studi Kasus 1</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Laboratorium Compiler: Lexical &amp; Syntax Analysis</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-1">Lihat bagaimana <strong>DFA (Regular Language)</strong> memecah kode menjadi token dan <strong>CFG/PDA (Context-Free Language)</strong> memvalidasi struktur ekspresi.</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <!-- Input Bar Kode Sumber -->
+                <div class="bg-slate-950/90 border-b border-slate-800 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex-grow">
+                        <label for="compiler-code-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                            Masukkan Baris Kode Sumber (Ekspresi Assignment):
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="compiler-code-input" value="total = harga * (jumlah + 2);" class="w-full font-mono text-sm sm:text-base bg-slate-900 text-cyan-300 px-4 py-2.5 rounded-xl border border-slate-700 focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <button onclick="runCompilerSimulation()" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-sm transition whitespace-nowrap flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-gears"></i> Kompilasi Kode
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Preset Kode -->
+                    <div class="flex flex-col gap-1.5">
+                        <span class="text-xs text-slate-400">Contoh kode uji:</span>
+                        <div class="flex flex-wrap gap-2 text-xs font-mono">
+                            <button onclick="setCompilerPreset('total = harga * (jumlah + 2);')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-900/40 text-emerald-300 border border-slate-700 transition">Valid #1</button>
+                            <button onclick="setCompilerPreset('hasil = (a + b) / 10;')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-900/40 text-emerald-300 border border-slate-700 transition">Valid #2</button>
+                            <button onclick="setCompilerPreset('total = harga * (jumlah + 2;')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/40 text-rose-300 border border-slate-700 transition">Kurung Tidak Tutup</button>
+                            <button onclick="setCompilerPreset('total = 100 @ 5;')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/40 text-rose-300 border border-slate-700 transition">Error Leksikal (@)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pipeline Hasil 2 Tahap Compiler -->
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <!-- Tahap 1: Lexical Analyzer (DFA / Regex) -->
+                    <div class="lg:col-span-6 p-6 border-b lg:border-b-0 lg:border-r border-slate-800 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] font-mono uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded font-bold">Tahap 1 • DFA / Regex</span>
+                                <h3 class="text-base font-bold text-white mt-1">Lexical Analysis (Scanner / Tokenizer)</h3>
+                            </div>
+                            <span id="lexer-status-badge" class="text-xs font-mono font-bold px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">10 TOKEN VALID</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Mesin <em>Deterministic Finite Automata (DFA)</em> memindai karakter satu per satu dari kiri ke kanan dan mengelompokkannya menjadi aliran <strong>Token</strong> bermakna.
+                        </p>
+
+                        <div id="lexer-tokens-container" class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap gap-2 min-h-[150px] content-start"></div>
+                    </div>
+
+                    <!-- Tahap 2: Syntax Analyzer (CFG / PDA) -->
+                    <div class="lg:col-span-6 p-6 bg-slate-950/40 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] font-mono uppercase bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded font-bold">Tahap 2 • CFG / PDA</span>
+                                <h3 class="text-base font-bold text-white mt-1">Syntax Analysis (Parser)</h3>
+                            </div>
+                            <span id="parser-status-badge" class="text-xs font-mono font-bold px-2.5 py-1 rounded bg-emerald-500 text-slate-950">SINTAKS VALID</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Menggunakan aturan produksi CFG (<code class="text-cyan-300">Stmt → id = Expr ;</code>) dan memori <em>Stack</em> untuk memverifikasi urutan token serta keseimbangan tanda kurung.
+                        </p>
+
+                        <div id="parser-output-container" class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5 min-h-[150px] font-mono text-xs"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 3: LAB REGEX & VALIDASI POLA (FINITE AUTOMATA)               -->
+        <!-- =================================================================== -->
+        <section id="sim-regex" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-amber-500 pl-4">
+                <span class="text-xs font-mono uppercase tracking-widest text-amber-400 font-bold">Bagian 03 • Studi Kasus 2</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Lab Regular Expression (NFA/DFA) &amp; Validasi Input</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-1">Setiap pola <em>Regular Expression</em> dikompilasi oleh mesin bahasa pemrograman menjadi <strong>NFA/DFA</strong> untuk memvalidasi data secara instan.</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Pilih Pola Regex -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">
+                            1. Pilih Kasus Validasi Sistem:
+                        </label>
+                        <div class="space-y-2" id="regex-presets-list">
+                            <button onclick="selectRegexCase('nim')" id="rx-btn-nim" class="w-full text-left p-3.5 rounded-xl border border-amber-500/60 bg-amber-950/20 transition">
+                                <div class="font-bold text-white text-sm flex items-center justify-between">
+                                    <span>Format NIM Mahasiswa</span>
+                                    <span class="text-[11px] font-mono bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">Regex</span>
+                                </div>
+                                <code class="text-xs text-amber-300 font-mono mt-1 block truncate">^[A-Z]\d{2}\.\d{4}\.\d{5}$</code>
+                            </button>
+
+                            <button onclick="selectRegexCase('email')" id="rx-btn-email" class="w-full text-left p-3.5 rounded-xl border border-slate-800 bg-slate-950 hover:border-slate-700 transition">
+                                <div class="font-bold text-white text-sm flex items-center justify-between">
+                                    <span>Validasi Email Kampus</span>
+                                    <span class="text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded">Regex</span>
+                                </div>
+                                <code class="text-xs text-slate-400 font-mono mt-1 block truncate">^[a-z0-9._%+-]+@[a-z0-9.-]+\.(ac\.id|edu)$</code>
+                            </button>
+
+                            <button onclick="selectRegexCase('ipv4')" id="rx-btn-ipv4" class="w-full text-left p-3.5 rounded-xl border border-slate-800 bg-slate-950 hover:border-slate-700 transition">
+                                <div class="font-bold text-white text-sm flex items-center justify-between">
+                                    <span>Deteksi Alamat IPv4 (Firewall / IDS)</span>
+                                    <span class="text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded">Cybersecurity</span>
+                                </div>
+                                <code class="text-xs text-slate-400 font-mono mt-1 block truncate">^((25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(25[0-5]|2[0-4]\d|[01]?\d\d?)$</code>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Area Uji Coba String -->
+                    <div class="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-6 space-y-5">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Ekspresi Reguler Aktif:</span>
+                                <span id="rx-case-label" class="text-xs font-semibold text-amber-400">Format NIM Mahasiswa</span>
+                            </div>
+                            <div id="rx-pattern-box" class="font-mono text-sm sm:text-base bg-slate-900 border border-slate-800 text-amber-300 px-4 py-3 rounded-xl overflow-x-auto">^[A-Z]\d{2}\.\d{4}\.\d{5}$</div>
+                            <p id="rx-explanation" class="text-xs text-slate-400 mt-2 leading-relaxed">Memeriksa 1 huruf kapital di awal, diikuti 2 digit kode fakultas, tanda titik, 4 digit tahun masuk, tanda titik, dan 5 digit nomor urut.</p>
+                        </div>
+
+                        <div>
+                            <label for="rx-test-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                                3. Ketik Teks untuk Diuji oleh Mesin Automata:
+                            </label>
+                            <input type="text" id="rx-test-input" oninput="evaluateRegexTest()" value="A11.2024.15432" class="w-full font-mono text-base bg-slate-900 text-white px-4 py-3 rounded-xl border border-slate-700 focus:ring-2 focus:ring-amber-500 outline-none">
+                            
+                            <!-- Contoh Cepat -->
+                            <div id="rx-quick-samples" class="flex flex-wrap items-center gap-2 mt-2.5 text-xs"><span class="text-slate-400">Klik contoh uji:</span><button class="font-mono px-2.5 py-1 rounded border transition bg-slate-900 border-slate-700 text-emerald-300 hover:border-emerald-500">A11.2024.15432</button><button class="font-mono px-2.5 py-1 rounded border transition bg-slate-900 border-slate-700 text-emerald-300 hover:border-emerald-500">B12.2023.00129</button><button class="font-mono px-2.5 py-1 rounded border transition bg-slate-900 border-slate-700 text-rose-300 hover:border-rose-500">a11.2024.15432</button><button class="font-mono px-2.5 py-1 rounded border transition bg-slate-900 border-slate-700 text-rose-300 hover:border-rose-500">A11-2024-154</button></div>
+                        </div>
+
+                        <!-- Hasil Evaluasi DFA -->
+                        <div id="rx-result-banner" class="p-4 rounded-xl border border-emerald-500/40 bg-emerald-950/30 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center font-bold shrink-0">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-emerald-300 text-sm">ACCEPTED — String Cocok dengan Pola</div>
+                            <div class="text-xs text-slate-300">Mesin DFA mencapai Final State setelah memverifikasi seluruh karakter input.</div>
+                        </div>
+                    </div>
+                </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 4: SIMULATOR FSM VERIFIKASI SISTEM (PROTOKOL & MESIN ATM)    -->
+        <!-- =================================================================== -->
+        <section id="sim-fsm" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-purple-500 pl-4">
+                <span class="text-xs font-mono uppercase tracking-widest text-purple-400 font-bold">Bagian 04 • Studi Kasus 3</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Verifikasi Sistem dengan Finite State Machine (FSM)</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-1">Dalam rekayasa perangkat lunak &amp; jaringan, FSM digunakan untuk memodelkan alur state (seperti protokol TCP/IP atau transaksi ATM) guna mencegah celah keamanan &amp; <em>deadlock</em>.</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-network-wired text-purple-400"></i> Simulasi State Mesin ATM &amp; Keamanan PIN
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-1">Model FSM menjamin nasabah tidak dapat menarik tunai sebelum kartu terverifikasi dan PIN benar (maksimal 3 kali salah sebelum kartu diblokir).</p>
+                    </div>
+                    <button onclick="resetAtmFsm()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition self-start md:self-auto flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> Reset Mesin ATM
+                    </button>
+                </div>
+
+                <!-- Diagram 5 State ATM -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <div id="atm-st-IDLE" class="p-4 rounded-xl border-2 border-emerald-500 bg-emerald-950/30 text-center transition-all state-active">
+                        <div class="text-xs font-mono font-bold text-emerald-400 mb-1">STATE q₀</div>
+                        <div class="font-bold text-white text-sm">IDLE</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Menunggu Kartu</div>
+                    </div>
+
+                    <div id="atm-st-CARD_IN" class="p-4 rounded-xl border border-slate-800 bg-slate-950/60 text-center transition-all opacity-50">
+                        <div class="text-xs font-mono font-bold text-slate-400 mb-1">STATE q₁</div>
+                        <div class="font-bold text-white text-sm">INPUT PIN</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Percobaan: <span id="atm-pin-tries" class="text-amber-300 font-bold">0/3</span></div>
+                    </div>
+
+                    <div id="atm-st-AUTHENTICATED" class="p-4 rounded-xl border border-slate-800 bg-slate-950/60 text-center transition-all opacity-50">
+                        <div class="text-xs font-mono font-bold text-slate-400 mb-1">STATE q₂</div>
+                        <div class="font-bold text-white text-sm">MENU UTAMA</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Siap Transaksi</div>
+                    </div>
+
+                    <div id="atm-st-DISPENSING" class="p-4 rounded-xl border border-slate-800 bg-slate-950/60 text-center transition-all opacity-50">
+                        <div class="text-xs font-mono font-bold text-slate-400 mb-1">STATE q₃</div>
+                        <div class="font-bold text-white text-sm">TARIK TUNAI</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Uang Keluar</div>
+                    </div>
+
+                    <div id="atm-st-BLOCKED" class="col-span-2 sm:col-span-1 p-4 rounded-xl border border-slate-800 bg-slate-950/60 text-center transition-all opacity-50">
+                        <div class="text-xs font-mono font-bold text-rose-400 mb-1">TRAP STATE q₄</div>
+                        <div class="font-bold text-white text-sm">TERBLOKIR</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Kartu Ditahan</div>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi (Input Event ke FSM) -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Kirim Sinyal Input (Event) ke Mesin FSM:</div>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="triggerAtmEvent('INSERT_CARD')" class="px-4 py-2.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600 text-cyan-300 hover:text-slate-950 border border-cyan-500/40 font-semibold text-xs sm:text-sm transition">
+                            1. Masukkan Kartu
+                        </button>
+                        <button onclick="triggerAtmEvent('PIN_WRONG')" class="px-4 py-2.5 rounded-xl bg-amber-600/20 hover:bg-amber-600 text-amber-300 hover:text-slate-950 border border-amber-500/40 font-semibold text-xs sm:text-sm transition">
+                            2a. Input PIN Salah
+                        </button>
+                        <button onclick="triggerAtmEvent('PIN_OK')" class="px-4 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-slate-950 border border-emerald-500/40 font-semibold text-xs sm:text-sm transition">
+                            2b. Input PIN Benar
+                        </button>
+                        <button onclick="triggerAtmEvent('WITHDRAW')" class="px-4 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/40 font-semibold text-xs sm:text-sm transition">
+                            3. Tarik Tunai
+                        </button>
+                        <button onclick="triggerAtmEvent('EJECT')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold text-xs sm:text-sm transition">
+                            4. Keluarkan Kartu (Selesai)
+                        </button>
+                    </div>
+
+                    <!-- Log Transisi FSM -->
+                    <div id="atm-log-box" class="p-3.5 rounded-lg bg-slate-900 border border-slate-800 text-xs sm:text-sm text-slate-300 font-mono">[RESET] Mesin kembali ke state awal IDLE (q₀). Silakan masukkan kartu.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 5: KUIS INTERAKTIF PEMANFAATAN TBFA                          -->
+        <!-- =================================================================== -->
+        <section id="kuis-tbfa" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-teal-500 pl-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-teal-400 font-bold">Bagian 05</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Kuis Evaluasi Pemanfaatan TBFA</h2>
+                    <p class="text-slate-400 text-sm sm:text-base mt-1">Uji pemahaman Anda mengenai penerapan Finite Automata, Regex, CFG, dan Model Checking di dunia nyata.</p>
+                </div>
+                <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 px-4 py-2.5 rounded-xl self-start sm:self-auto">
+                    <span class="text-xs text-slate-400">Skor Anda:</span>
+                    <span id="quiz-score-display" class="font-mono text-base font-extrabold text-emerald-400">0 / 5</span>
+                    <button onclick="resetQuiz()" class="ml-2 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                        Ulangi
+                    </button>
+                </div>
+            </div>
+
+            <div id="quiz-container" class="space-y-5"></div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-microchip text-emerald-400"></i>
+                <span class="font-semibold text-slate-300">Modul Interaktif Pemanfaatan TBFA</span> — Teori Bahasa Formal &amp; Automata
+            </div>
+            <div>
+                Aplikasi pembelajaran interaktif siap publikasi di GitHub Pages.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ======================================================================= -->
+    <!-- JAVASCRIPT LOGIKA INTERAKTIF & SIMULATOR                              -->
+    <!-- ======================================================================= -->
+    <script>
+        /* =====================================================================
+           0. FUNGSI DOWNLOAD MANDIRI INDEX.HTML UNTUK GITHUB
+           ===================================================================== */
+        function downloadStandaloneIndex() {
+            const btn = document.getElementById('download-index-btn');
+            const originalHtml = btn.innerHTML;
+
+            const clonedDoc = document.documentElement.cloneNode(true);
+            const dynamicIds = [
+                'domain-cards-grid',
+                'domain-detail-panel',
+                'lexer-tokens-container',
+                'parser-output-container',
+                'quiz-container'
+            ];
+            dynamicIds.forEach(id => {
+                const el = clonedDoc.querySelector('#' + id);
+                if (el) el.innerHTML = '';
+            });
+
+            const clonedBtn = clonedDoc.querySelector('#download-index-btn');
+            if (clonedBtn) clonedBtn.innerHTML = originalHtml;
+
+            const fullHtmlContent = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+            const blob = new Blob([fullHtmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'index.html';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Terunduh!</span>';
+            setTimeout(() => {
+                btn.innerHTML = originalHtml;
+            }, 2000);
+        }
+
+        /* =====================================================================
+           1. PETA 6 BIDANG PEMANFAATAN TBFA (BAGIAN 1)
+           ===================================================================== */
+        const tbfaDomains = [
+            {
+                id: 'compiler',
+                icon: 'fa-code',
+                color: 'cyan',
+                title: 'Desain Compiler & Interpreter',
+                models: 'DFA / NFA & Context-Free Grammar (CFG)',
+                shortDesc: 'Menerjemahkan bahasa pemrograman tingkat tinggi menjadi kode mesin secara terstruktur.',
+                howItWorks: 'Tahap Lexical Analysis memakai Finite Automata untuk memecah kode sumber menjadi token (keyword, variabel, operator). Tahap Syntax Analysis (Parsing) memakai CFG dan Pushdown Automata untuk memeriksa struktur hierarkis seperti blok kurung kurawal { } dan percabangan if-else.',
+                examples: 'GCC, Clang, Python Interpreter, TypeScript Compiler, Babel, dan IDE Linter (ESLint).'
+            },
+            {
+                id: 'regex',
+                icon: 'fa-magnifying-glass',
+                color: 'amber',
+                title: 'Pencarian & Validasi Teks',
+                models: 'Regular Expression & NFA / DFA',
+                shortDesc: 'Pencocokan pola string super cepat pada formulir, editor teks, dan mesin pencari.',
+                howItWorks: 'Pola ekspresi reguler (Regex) diubah melalui konstruksi Thompson menjadi NFA lalu dikonversi ke DFA. Karena DFA hanya membutuhkan satu kali pembacaan per karakter tanpa mundur (backtracking), validasi jutaan baris log dapat berjalan dalam waktu linear O(n).',
+                examples: 'Validasi email/password di web, fitur Find & Replace di VS Code, perintah grep di Linux, dan Web Scraping.'
+            },
+            {
+                id: 'nlp',
+                icon: 'fa-language',
+                color: 'indigo',
+                title: 'Pemrosesan Bahasa Alami (NLP)',
+                models: 'CFG, Probabilistic CFG (PCFG) & Finite-State Transducer',
+                shortDesc: 'Memahami struktur tata bahasa manusia, koreksi ejaan, dan analisis morfologi kata.',
+                howItWorks: 'Finite-State Transducer memetakan kata berimbuhan ke kata dasar (stemming & lemmatization). Sementara itu, Probabilistic CFG mengurai pohon sintaksis kalimat (Subjek-Predikat-Objek) untuk menyingkirkan ambiguitas makna dalam penerjemahan bahasa.',
+                examples: 'Auto-correct keyboard ponsel, Grammarly, Siri/Google Assistant, dan mesin penerjemah.'
+            },
+            {
+                id: 'verification',
+                icon: 'fa-shield-halved',
+                color: 'emerald',
+                title: 'Verifikasi Sistem & Protokol',
+                models: 'Finite State Machine (FSM) & Model Checking',
+                shortDesc: 'Membuktikan secara matematis bahwa perangkat keras dan jaringan bebas dari deadlock.',
+                howItWorks: 'Perilaku sistem reaktif (seperti jabat tangan TCP/IP 3-way handshake, lift gedung, atau kendali pesawat) dimodelkan sebagai FSM. Alat Model Checker memeriksa seluruh kemungkinan transisi state untuk memastikan tidak ada state buntu (deadlock) atau kondisi berbahaya.',
+                examples: 'Protokol jaringan TCP/IP, sistem kendali sinyal kereta api, verifikasi desain prosesor (Intel/AMD), dan mesin ATM.'
+            },
+            {
+                id: 'security',
+                icon: 'fa-user-secret',
+                color: 'rose',
+                title: 'Keamanan Siber (Cybersecurity)',
+                models: 'Multi-Pattern Automata (Aho-Corasick) & DFA',
+                shortDesc: 'Mendeteksi serangan siber dan tanda tangan malware dalam lalu lintas jaringan berkecepatan tinggi.',
+                howItWorks: 'Sistem Deteksi Intrusi (IDS) menggabungkan ribuan pola serangan (SQL Injection, XSS, signature virus) ke dalam satu mesin automata terpadu sehingga paket jaringan dapat dipindai secara paralel dalam hitungan mikrodetik.',
+                examples: 'Snort IDS, Suricata, Web Application Firewall (WAF), dan mesin pemindai antivirus.'
+            },
+            {
+                id: 'bioinfo',
+                icon: 'fa-dna',
+                color: 'purple',
+                title: 'Bioinformatika & Komputasi DNA',
+                models: 'Stochastic CFG (SCFG) & Hidden Markov Model',
+                shortDesc: 'Memprediksi struktur lipatan molekul RNA dan mencari pola mutasi pada sekuens genetik.',
+                howItWorks: 'Untaian basa nitrogen RNA (A-U, G-C) sering melipat membentuk pasangan simetris bersarang (hairpin loops) yang strukturnya identik dengan bahasa palindrom pada Context-Free Language.',
+                examples: 'Perangkat lunak Infernal, ViennaRNA, pencarian motif gen, dan analisis sekuens genom.'
+            }
+        ];
+
+        let selectedDomainId = 'compiler';
+
+        function renderDomains() {
+            const grid = document.getElementById('domain-cards-grid');
+            grid.innerHTML = '';
+
+            tbfaDomains.forEach(dom => {
+                const isSelected = dom.id === selectedDomainId;
+                const card = document.createElement('button');
+                card.onclick = () => {
+                    selectedDomainId = dom.id;
+                    renderDomains();
+                };
+                card.className = `text-left p-5 rounded-2xl border transition-all flex flex-col justify-between ${
+                    isSelected
+                        ? 'bg-slate-900 border-emerald-500 shadow-lg shadow-emerald-950/50 scale-[1.01]'
+                        : 'bg-slate-900/60 border-slate-800 hover:border-slate-700 hover:bg-slate-900'
+                }`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-${dom.color}-400 text-lg">
+                                <i class="fa-solid ${dom.icon}"></i>
+                            </div>
+                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-md bg-slate-950 text-slate-300 border border-slate-800">
+                                ${isSelected ? 'Aktif' : 'Klik Detail'}
+                            </span>
+                        </div>
+                        <h3 class="font-bold text-white text-base mb-1">${dom.title}</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">${dom.shortDesc}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] font-mono text-${dom.color}-300">
+                        Model: ${dom.models}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Update Detail Panel
+            const active = tbfaDomains.find(d => d.id === selectedDomainId);
+            const detailPanel = document.getElementById('domain-detail-panel');
+            detailPanel.innerHTML = `
+                <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+                    <div class="space-y-3 max-w-3xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-${active.color}-500/10 border border-${active.color}-500/30 text-${active.color}-300 text-xs font-mono font-bold">
+                            <i class="fa-solid ${active.icon}"></i> Fondasi TBFA: ${active.models}
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-white">${active.title}</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">${active.howItWorks}</p>
+                    </div>
+                    <div class="lg:w-80 shrink-0 bg-slate-950 border border-slate-800 rounded-xl p-4">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-laptop-code text-emerald-400"></i> Implementasi Nyata:
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium">
+                            ${active.examples}
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           2. SIMULATOR COMPILER: LEXICAL & SYNTAX ANALYSIS (BAGIAN 2)
+           ===================================================================== */
+        function setCompilerPreset(code) {
+            document.getElementById('compiler-code-input').value = code;
+            runCompilerSimulation();
+        }
+
+        function runCompilerSimulation() {
+            const rawCode = document.getElementById('compiler-code-input').value.trim();
+            const tokensContainer = document.getElementById('lexer-tokens-container');
+            const parserContainer = document.getElementById('parser-output-container');
+            const lexerBadge = document.getElementById('lexer-status-badge');
+            const parserBadge = document.getElementById('parser-status-badge');
+
+            tokensContainer.innerHTML = '';
+            parserContainer.innerHTML = '';
+
+            if (!rawCode) {
+                lexerBadge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded bg-slate-800 text-slate-400';
+                lexerBadge.textContent = 'KOSONG';
+                return;
+            }
+
+            // TAHAP 1: LEXICAL ANALYZER (DFA SCANNER)
+            const tokens = [];
+            let i = 0;
+            let lexError = null;
+
+            while (i < rawCode.length) {
+                const ch = rawCode[i];
+
+                // Abaikan spasi
+                if (/\s/.test(ch)) {
+                    i++;
+                    continue;
+                }
+
+                // Identifier: [a-zA-Z_][a-zA-Z0-9_]*
+                if (/[a-zA-Z_]/.test(ch)) {
+                    let word = '';
+                    while (i < rawCode.length && /[a-zA-Z0-9_]/.test(rawCode[i])) {
+                        word += rawCode[i++];
+                    }
+                    tokens.push({ type: 'IDENTIFIER', value: word, color: 'cyan' });
+                    continue;
+                }
+
+                // Number: [0-9]+
+                if (/[0-9]/.test(ch)) {
+                    let num = '';
+                    while (i < rawCode.length && /[0-9]/.test(rawCode[i])) {
+                        num += rawCode[i++];
+                    }
+                    tokens.push({ type: 'NUMBER', value: num, color: 'emerald' });
+                    continue;
+                }
+
+                // Assignment Operator
+                if (ch === '=') {
+                    tokens.push({ type: 'ASSIGN_OP', value: '=', color: 'amber' });
+                    i++;
+                    continue;
+                }
+
+                // Arithmetic Operators
+                if (['+', '-', '*', '/'].includes(ch)) {
+                    tokens.push({ type: 'ARITH_OP', value: ch, color: 'amber' });
+                    i++;
+                    continue;
+                }
+
+                // Parentheses
+                if (ch === '(') {
+                    tokens.push({ type: 'LPAREN', value: '(', color: 'purple' });
+                    i++;
+                    continue;
+                }
+                if (ch === ')') {
+                    tokens.push({ type: 'RPAREN', value: ')', color: 'purple' });
+                    i++;
+                    continue;
+                }
+
+                // Semicolon
+                if (ch === ';') {
+                    tokens.push({ type: 'SEMICOLON', value: ';', color: 'slate' });
+                    i++;
+                    continue;
+                }
+
+                // Karakter tidak dikenali oleh DFA
+                lexError = `Karakter ilegal '${ch}' pada indeks ke-${i} tidak dikenali oleh DFA Scanner!`;
+                tokens.push({ type: 'UNKNOWN_ERR', value: ch, color: 'rose' });
+                break;
+            }
+
+            // Render Token hasil Lexical Analysis
+            tokens.forEach(tok => {
+                const badge = document.createElement('div');
+                badge.className = `px-2.5 py-1.5 rounded-lg border font-mono text-xs flex flex-col bg-${tok.color}-950/40 border-${tok.color}-500/40`;
+                badge.innerHTML = `
+                    <span class="text-[10px] text-${tok.color}-400 font-bold">${tok.type}</span>
+                    <span class="text-white font-extrabold text-sm mt-0.5">${tok.value}</span>
+                `;
+                tokensContainer.appendChild(badge);
+            });
+
+            if (lexError) {
+                lexerBadge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded bg-rose-600 text-white';
+                lexerBadge.textContent = 'LEXICAL ERROR';
+                parserBadge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded bg-slate-800 text-slate-400';
+                parserBadge.textContent = 'DIBATALKAN';
+                parserContainer.innerHTML = `<div class="text-rose-400 font-semibold"><i class="fa-solid fa-circle-xmark mr-1"></i> ${lexError}</div>`;
+                return;
+            }
+
+            lexerBadge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300';
+            lexerBadge.textContent = `${tokens.length} TOKEN VALID`;
+
+            // TAHAP 2: SYNTAX ANALYZER (CFG & PDA STACK CHECK)
+            const logs = [];
+            let syntaxValid = true;
+            let errorDetail = '';
+
+            // Cek aturan dasar: Stmt -> IDENTIFIER ASSIGN_OP Expr SEMICOLON
+            if (tokens.length < 4) {
+                syntaxValid = false;
+                errorDetail = 'Struktur pernyataan terlalu pendek. Format wajib: <id> = <ekspresi> ;';
+            } else if (tokens[0].type !== 'IDENTIFIER') {
+                syntaxValid = false;
+                errorDetail = `Syntax Error: Diharapkan IDENTIFIER di awal pernyataan, ditemukan ${tokens[0].type} ('${tokens[0].value}').`;
+            } else if (tokens[1].type !== 'ASSIGN_OP') {
+                syntaxValid = false;
+                errorDetail = `Syntax Error: Diharapkan operator '=' setelah '${tokens[0].value}', ditemukan '${tokens[1].value}'.`;
+            } else if (tokens[tokens.length - 1].type !== 'SEMICOLON') {
+                syntaxValid = false;
+                errorDetail = `Syntax Error: Pernyataan harus diakhiri tanda titik koma (;) sesuai aturan Stmt → id = Expr ;`;
+            } else {
+                logs.push(`✓ Cocok aturan awal: Stmt → ${tokens[0].value} (id) = Expr ;`);
+                
+                // Validasi ekspresi tengah menggunakan Stack PDA (keseimbangan kurung & urutan operand-operator)
+                const exprTokens = tokens.slice(2, tokens.length - 1);
+                const parenStack = [];
+                let expectOperand = true;
+
+                for (let j = 0; j < exprTokens.length; j++) {
+                    const t = exprTokens[j];
+                    if (expectOperand) {
+                        if (t.type === 'IDENTIFIER' || t.type === 'NUMBER') {
+                            expectOperand = false;
+                        } else if (t.type === 'LPAREN') {
+                            parenStack.push('(');
+                            logs.push(`✓ PDA PUSH '(' ke Stack (Kedalaman kurung: ${parenStack.length})`);
+                        } else {
+                            syntaxValid = false;
+                            errorDetail = `Syntax Error pada ekspresi: Diharapkan operand atau '(', tetapi ditemukan '${t.value}'.`;
+                            break;
+                        }
+                    } else {
+                        if (t.type === 'ARITH_OP') {
+                            expectOperand = true;
+                        } else if (t.type === 'RPAREN') {
+                            if (parenStack.length === 0) {
+                                syntaxValid = false;
+                                errorDetail = `Syntax Error (PDA Stack Underflow): Ditemukan ')' tanpa pasangan '(' sebelumnya!`;
+                                break;
+                            }
+                            parenStack.pop();
+                            logs.push(`✓ PDA POP '(' dari Stack (Sisa kurung terbuka: ${parenStack.length})`);
+                        } else {
+                            syntaxValid = false;
+                            errorDetail = `Syntax Error: Diharapkan operator aritmatika atau ')', tetapi ditemukan '${t.value}'.`;
+                            break;
+                        }
+                    }
+                }
+
+                if (syntaxValid && expectOperand) {
+                    syntaxValid = false;
+                    errorDetail = `Syntax Error: Ekspresi berakhir menggantung setelah operator tanpa operand penutup.`;
+                } else if (syntaxValid && parenStack.length > 0) {
+                    syntaxValid = false;
+                    errorDetail = `Syntax Error (PDA Stack Tidak Kosong): Terdapat ${parenStack.length} tanda kurung buka '(' yang tidak ditutup!`;
+                }
+            }
+
+            if (syntaxValid) {
+                logs.push(`✓ Stack PDA kosong (Z₀) & seluruh aturan CFG terpenuhi.`);
+                logs.push(`✓ Parse Tree berhasil dibangun tanpa error sintaks!`);
+                parserBadge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded bg-emerald-500 text-slate-950';
+                parserBadge.textContent = 'SINTAKS VALID';
+                parserContainer.innerHTML = logs.map(l => `<div class="text-emerald-300">${l}</div>`).join('');
+            } else {
+                parserBadge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded bg-rose-600 text-white';
+                parserBadge.textContent = 'SYNTAX ERROR';
+                parserContainer.innerHTML = logs.map(l => `<div class="text-slate-400">${l}</div>`).join('') +
+                    `<div class="text-rose-400 font-bold mt-2 p-2.5 rounded-lg bg-rose-950/40 border border-rose-500/40"><i class="fa-solid fa-triangle-exclamation mr-1"></i> ${errorDetail}</div>`;
+            }
+        }
+
+        /* =====================================================================
+           3. LAB REGEX & VALIDASI INPUT (BAGIAN 3)
+           ===================================================================== */
+        const regexCases = {
+            nim: {
+                label: 'Format NIM Mahasiswa',
+                pattern: /^[A-Z]\d{2}\.\d{4}\.\d{5}$/,
+                patternStr: '^[A-Z]\\d{2}\\.\\d{4}\\.\\d{5}$',
+                desc: 'Memeriksa 1 huruf kapital di awal, diikuti 2 digit kode fakultas, tanda titik, 4 digit tahun masuk, tanda titik, dan 5 digit nomor urut.',
+                samples: [
+                    { text: 'A11.2024.15432', valid: true },
+                    { text: 'B12.2023.00129', valid: true },
+                    { text: 'a11.2024.15432', valid: false },
+                    { text: 'A11-2024-154', valid: false }
+                ]
+            },
+            email: {
+                label: 'Validasi Email Kampus (.ac.id / .edu)',
+                pattern: /^[a-z0-9._%+-]+@[a-z0-9.-]+\.(ac\.id|edu)$/,
+                patternStr: '^[a-z0-9._%+-]+@[a-z0-9.-]+\\.(ac\\.id|edu)$',
+                desc: 'Memastikan alamat email diawali nama pengguna valid, simbol @, domain institusi, dan wajib berakhiran .ac.id atau .edu.',
+                samples: [
+                    { text: 'mahasiswa@unhas.ac.id', valid: true },
+                    { text: 'dosen.informatika@mit.edu', valid: true },
+                    { text: 'budi@gmail.com', valid: false },
+                    { text: 'tanpa-at.ac.id', valid: false }
+                ]
+            },
+            ipv4: {
+                label: 'Deteksi Alamat IPv4 (Firewall / IDS)',
+                pattern: /^((25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(25[0-5]|2[0-4]\d|[01]?\d\d?)$/,
+                patternStr: '^((25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(25[0-5]|2[0-4]\\d|[01]?\\d\\d?)$',
+                desc: 'Digunakan pada router & firewall untuk memverifikasi 4 oktet angka desimal yang masing-masing bernilai tepat antara 0 hingga 255.',
+                samples: [
+                    { text: '192.168.1.1', valid: true },
+                    { text: '10.0.0.255', valid: true },
+                    { text: '192.168.1.300', valid: false },
+                    { text: '192.168.1', valid: false }
+                ]
+            }
+        };
+
+        let activeRegexKey = 'nim';
+
+        function selectRegexCase(key) {
+            activeRegexKey = key;
+            ['nim', 'email', 'ipv4'].forEach(k => {
+                const btn = document.getElementById(`rx-btn-${k}`);
+                const codeEl = btn.querySelector('code');
+                const badgeEl = btn.querySelector('span:last-child');
+                if (k === key) {
+                    btn.className = 'w-full text-left p-3.5 rounded-xl border border-amber-500/60 bg-amber-950/20 transition';
+                    codeEl.className = 'text-xs text-amber-300 font-mono mt-1 block truncate';
+                    badgeEl.className = 'text-[11px] font-mono bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded';
+                } else {
+                    btn.className = 'w-full text-left p-3.5 rounded-xl border border-slate-800 bg-slate-950 hover:border-slate-700 transition';
+                    codeEl.className = 'text-xs text-slate-400 font-mono mt-1 block truncate';
+                    badgeEl.className = 'text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded';
+                }
+            });
+
+            const data = regexCases[key];
+            document.getElementById('rx-case-label').textContent = data.label;
+            document.getElementById('rx-pattern-box').textContent = data.patternStr;
+            document.getElementById('rx-explanation').textContent = data.desc;
+
+            const samplesContainer = document.getElementById('rx-quick-samples');
+            samplesContainer.innerHTML = '<span class="text-slate-400">Klik contoh uji:</span>';
+            data.samples.forEach(s => {
+                const b = document.createElement('button');
+                b.className = `font-mono px-2.5 py-1 rounded border transition ${
+                    s.valid
+                        ? 'bg-slate-900 border-slate-700 text-emerald-300 hover:border-emerald-500'
+                        : 'bg-slate-900 border-slate-700 text-rose-300 hover:border-rose-500'
+                }`;
+                b.textContent = s.text;
+                b.onclick = () => {
+                    document.getElementById('rx-test-input').value = s.text;
+                    evaluateRegexTest();
+                };
+                samplesContainer.appendChild(b);
+            });
+
+            document.getElementById('rx-test-input').value = data.samples[0].text;
+            evaluateRegexTest();
+        }
+
+        function evaluateRegexTest() {
+            const val = document.getElementById('rx-test-input').value;
+            const data = regexCases[activeRegexKey];
+            const isMatch = data.pattern.test(val);
+            const banner = document.getElementById('rx-result-banner');
+
+            if (isMatch) {
+                banner.className = 'p-4 rounded-xl border border-emerald-500/40 bg-emerald-950/30 flex items-center justify-between';
+                banner.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center font-bold shrink-0">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-emerald-300 text-sm">ACCEPTED — String Cocok dengan Pola</div>
+                            <div class="text-xs text-slate-300">Mesin DFA mencapai Final State setelah memverifikasi seluruh karakter input.</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                banner.className = 'p-4 rounded-xl border border-rose-500/40 bg-rose-950/30 flex items-center justify-between';
+                banner.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-rose-600 text-white flex items-center justify-center font-bold shrink-0">
+                            <i class="fa-solid fa-xmark"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-rose-300 text-sm">REJECTED — Format Tidak Sesuai</div>
+                            <div class="text-xs text-slate-300">Transisi DFA berhenti pada Dead State karena karakter tidak memenuhi aturan pola.</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        /* =====================================================================
+           4. SIMULATOR FSM VERIFIKASI SISTEM ATM (BAGIAN 4)
+           ===================================================================== */
+        let atmState = {
+            current: 'IDLE',
+            tries: 0
+        };
+
+        function resetAtmFsm() {
+            atmState = { current: 'IDLE', tries: 0 };
+            updateAtmUi('[RESET] Mesin kembali ke state awal IDLE (q₀). Silakan masukkan kartu.');
+        }
+
+        function triggerAtmEvent(event) {
+            const st = atmState.current;
+
+            if (st === 'BLOCKED') {
+                updateAtmUi('[TRAP STATE] Kartu Anda dalam status TERBLOKIR (q₄). Tidak ada transisi keluar kecuali Reset Mesin.');
+                return;
+            }
+
+            if (event === 'INSERT_CARD') {
+                if (st === 'IDLE') {
+                    atmState.current = 'CARD_IN';
+                    atmState.tries = 0;
+                    updateAtmUi('[TRANSISI q₀ → q₁] Kartu terdeteksi. Mesin berpindah ke state INPUT PIN.');
+                } else {
+                    updateAtmUi(`[ABAIKAN] Kartu sudah berada di dalam mesin pada state ${st}.`);
+                }
+                return;
+            }
+
+            if (event === 'PIN_WRONG') {
+                if (st === 'CARD_IN') {
+                    atmState.tries++;
+                    if (atmState.tries >= 3) {
+                        atmState.current = 'BLOCKED';
+                        updateAtmUi('[TRANSISI q₁ → q₄] PIN salah 3 kali berturut-turut! Mesin masuk ke Trap State TERBLOKIR.');
+                    } else {
+                        updateAtmUi(`[SELF-LOOP q₁ → q₁] PIN salah! Percobaan ke-${atmState.tries}/3. Tetap di state INPUT PIN.`);
+                    }
+                } else {
+                    updateAtmUi(`[INVALID] Aksi Input PIN tidak berlaku pada state ${st}.`);
+                }
+                return;
+            }
+
+            if (event === 'PIN_OK') {
+                if (st === 'CARD_IN') {
+                    atmState.current = 'AUTHENTICATED';
+                    updateAtmUi('[TRANSISI q₁ → q₂] PIN terverifikasi! Mesin berpindah ke state MENU UTAMA.');
+                } else {
+                    updateAtmUi(`[INVALID] Aksi Input PIN tidak berlaku pada state ${st}.`);
+                }
+                return;
+            }
+
+            if (event === 'WITHDRAW') {
+                if (st === 'AUTHENTICATED') {
+                    atmState.current = 'DISPENSING';
+                    updateAtmUi('[TRANSISI q₂ → q₃] Otorisasi valid. Mesin memproses TARIK TUNAI dan mengeluarkan uang.');
+                } else if (st === 'DISPENSING') {
+                    updateAtmUi('[SELF-LOOP q₃ → q₃] Transaksi tarik tunai tambahan diproses.');
+                } else {
+                    updateAtmUi(`[KEAMANAN DITEGAKKAN] Dilarang menarik tunai pada state ${st}! Harus melewati autentikasi PIN (q₂).`);
+                }
+                return;
+            }
+
+            if (event === 'EJECT') {
+                if (st !== 'IDLE') {
+                    atmState.current = 'IDLE';
+                    atmState.tries = 0;
+                    updateAtmUi(`[TRANSISI ${st} → q₀] Kartu dikeluarkan dengan aman. Mesin kembali ke state IDLE.`);
+                } else {
+                    updateAtmUi('[INFO] Tidak ada kartu di dalam mesin.');
+                }
+            }
+        }
+
+        function updateAtmUi(logMsg) {
+            document.getElementById('atm-pin-tries').textContent = `${atmState.tries}/3`;
+            document.getElementById('atm-log-box').textContent = logMsg;
+
+            const allStates = ['IDLE', 'CARD_IN', 'AUTHENTICATED', 'DISPENSING', 'BLOCKED'];
+            allStates.forEach(s => {
+                const el = document.getElementById(`atm-st-${s}`);
+                if (s === atmState.current) {
+                    const isBlocked = s === 'BLOCKED';
+                    el.className = `${s === 'BLOCKED' ? 'col-span-2 sm:col-span-1 ' : ''}p-4 rounded-xl border-2 ${
+                        isBlocked ? 'border-rose-500 bg-rose-950/40' : 'border-emerald-500 bg-emerald-950/30'
+                    } text-center transition-all state-active`;
+                } else {
+                    el.className = `${s === 'BLOCKED' ? 'col-span-2 sm:col-span-1 ' : ''}p-4 rounded-xl border border-slate-800 bg-slate-950/60 text-center transition-all opacity-50`;
+                }
+            });
+        }
+
+        /* =====================================================================
+           5. KUIS INTERAKTIF PEMANFAATAN TBFA (BAGIAN 5)
+           ===================================================================== */
+        const quizQuestions = [
+            {
+                q: '1. Pada arsitektur Compiler, tahap manakah yang menggunakan Finite Automata (DFA/NFA) untuk memecah kode sumber menjadi token seperti identifier dan operator?',
+                options: [
+                    'Code Optimization',
+                    'Lexical Analysis (Scanner)',
+                    'Semantic Analysis',
+                    'Register Allocation'
+                ],
+                answer: 1,
+                explanation: 'Lexical Analysis (Scanner) menggunakan mesin Finite Automata (DFA/NFA) yang dibangun dari pola Regular Expression untuk mengelompokkan karakter menjadi token.'
+            },
+            {
+                q: '2. Mengapa tahap Syntax Analysis (Parsing) pada compiler membutuhkan Context-Free Grammar (CFG) dan tidak cukup hanya menggunakan Regular Expression?',
+                options: [
+                    'Karena Regular Expression terlalu lambat dijalankan di CPU',
+                    'Karena CFG mampu mengenali struktur bersarang (nested) seperti tanda kurung berpasangan dan blok if-else bertingkat',
+                    'Karena Regular Expression tidak bisa mengenali angka',
+                    'Karena CFG tidak membutuhkan aturan produksi'
+                ],
+                answer: 1,
+                explanation: 'Regular Expression tidak memiliki memori sehingga gagal menghitung kedalaman tanda kurung bersarang (((...))). CFG dengan bantuan Stack PDA mampu memvalidasi struktur rekursif tersebut.'
+            },
+            {
+                q: '3. Dalam bidang Keamanan Siber, bagaimana sistem Intrusion Detection System (IDS) dan antivirus memindai ribuan pola serangan malware secara cepat?',
+                options: [
+                    'Menggunakan mesin automata multi-pola (seperti algoritma Aho-Corasick berbasis DFA) untuk mencocokkan signature dalam satu kali pembacaan',
+                    'Menerjemahkan seluruh paket jaringan ke dalam bahasa alami terlebih dahulu',
+                    'Menggunakan metode brute-force manual satu per satu',
+                    'Menggunakan Context-Sensitive Grammar untuk setiap bit'
+                ],
+                answer: 0,
+                explanation: 'Mesin automata multi-pola menggabungkan ribuan signature serangan menjadi satu graf transisi state terpadu sehingga lalu lintas jaringan dapat dipindai dalam waktu linear.'
+            },
+            {
+                q: '4. Apa tujuan utama memodelkan protokol komunikasi jaringan (seperti TCP/IP) atau mesin ATM menggunakan Finite State Machine (FSM) dan Model Checking?',
+                options: [
+                    'Untuk memperkecil ukuran file gambar di halaman web',
+                    'Untuk memverifikasi secara matematis bahwa sistem bebas dari deadlock, celah logika, dan transisi ilegal',
+                    'Untuk menggantikan fungsi sistem operasi',
+                    'Untuk meningkatkan kecepatan koneksi Wi-Fi'
+                ],
+                answer: 1,
+                explanation: 'Model Checking berbasis FSM mengeksplorasi seluruh kemungkinan state sistem untuk membuktikan tidak ada kondisi buntu (deadlock) atau akses ilegal sebelum sistem diimplementasikan.'
+            },
+            {
+                q: '5. Pada bidang Bioinformatika, mengapa struktur lipatan sekunder molekul RNA sering dimodelkan menggunakan Stochastic Context-Free Grammar (SCFG)?',
+                options: [
+                    'Karena RNA hanya terdiri dari angka biner 0 dan 1',
+                    'Karena pasangan basa nitrogen RNA membentuk struktur ikatan simetris dan bersarang (mirip palindrom pada CFL)',
+                    'Karena molekul RNA tidak memiliki urutan basa',
+                    'Karena SCFG hanya bekerja pada jaringan komputer'
+                ],
+                answer: 1,
+                explanation: 'Ikatan pasangan basa pada lipatan RNA (seperti A-U dan G-C) membentuk struktur bersarang dari luar ke dalam yang secara matematis merupakan bahasa bebas konteks (CFL).'
+            }
+        ];
+
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((item, qIdx) => {
+                const answered = userAnswers[qIdx] !== null;
+                const isCorrect = userAnswers[qIdx] === item.answer;
+
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-6 transition';
+
+                let optionsHtml = '';
+                item.options.forEach((optText, optIdx) => {
+                    let btnClass = 'bg-slate-950 border-slate-800 text-slate-300 hover:border-emerald-500/60 hover:bg-slate-800/60';
+                    let iconHtml = `<span class="w-6 h-6 rounded-full border border-slate-700 flex items-center justify-center text-xs font-mono mr-3 shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                    if (answered) {
+                        if (optIdx === item.answer) {
+                            btnClass = 'bg-emerald-950/50 border-emerald-500 text-emerald-200 font-semibold';
+                            iconHtml = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs mr-3 shrink-0"><i class="fa-solid fa-check"></i></span>`;
+                        } else if (optIdx === userAnswers[qIdx]) {
+                            btnClass = 'bg-rose-950/50 border-rose-500 text-rose-200';
+                            iconHtml = `<span class="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs mr-3 shrink-0"><i class="fa-solid fa-xmark"></i></span>`;
+                        } else {
+                            btnClass = 'bg-slate-950/40 border-slate-800/50 text-slate-500 opacity-60';
+                        }
+                    }
+
+                    optionsHtml += `
+                        <button onclick="answerQuiz(${qIdx}, ${optIdx})" ${answered ? 'disabled' : ''}
+                            class="w-full text-left p-3.5 rounded-xl border text-sm flex items-center transition ${btnClass}">
+                            ${iconHtml}
+                            <span>${optText}</span>
+                        </button>
+                    `;
+                });
+
+                const feedbackHtml = answered
+                    ? `<div class="mt-4 p-4 rounded-xl border text-xs sm:text-sm leading-relaxed ${
+                          isCorrect
+                              ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-200'
+                              : 'bg-rose-950/30 border-rose-500/40 text-rose-200'
+                      }">
+                          <strong class="block mb-1">${isCorrect ? '✓ Jawaban Benar!' : '✗ Jawaban Kurang Tepat'}</strong>
+                          ${item.explanation}
+                       </div>`
+                    : '';
+
+                card.innerHTML = `
+                    <h3 class="text-base sm:text-lg font-bold text-white mb-4">${item.q}</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        ${optionsHtml}
+                    </div>
+                    ${feedbackHtml}
+                `;
+
+                container.appendChild(card);
+            });
+
+            const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizQuestions[idx].answer ? 1 : 0), 0);
+            document.getElementById('quiz-score-display').textContent = `${score} / ${quizQuestions.length}`;
+        }
+
+        function answerQuiz(qIdx, optIdx) {
+            if (userAnswers[qIdx] !== null) return;
+            userAnswers[qIdx] = optIdx;
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            renderQuiz();
+        }
+
+        /* =====================================================================
+           INISIALISASI SAAT HALAMAN DIMUAT
+           ===================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDomains();
+            runCompilerSimulation();
+            selectRegexCase('nim');
+            resetAtmFsm();
+            renderQuiz();
+        });
+    </script>
+
+</body></html>
